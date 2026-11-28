@@ -13,13 +13,51 @@ class SignIn extends StatefulWidget {
 }
 
 class _SignInState extends State<SignIn> {
-  final TextEditingController _usernameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _authService = AuthService();
+
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
   bool _obscurePassword = true;
+  bool isLoading = false;
+  String? errorMessage;
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final response = await _authService.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+
+      if (response.session != null) {
+        // TODO: Navigasi ke halaman utama setelah login berhasil
+        // Navigator.pushReplacementNamed(context, '/home');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        errorMessage = "Email atau password salah, coba lagi";
+      });
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -35,129 +73,166 @@ class _SignInState extends State<SignIn> {
               horizontal: 20.0,
               vertical: 24.0,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                //kartu_utomo
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(20.0, 32.0, 20.0, 24.0),
-                  decoration: BoxDecoration(
-                    color: ColorUtils.primaryColor,
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  child: Column(
-                    children: [
-                      //Iki jwudul e cik "Pookie Chat"
-                      Text(
-                        "Pookie Chat",
-                        style: TypographyUtils.heading1.copyWith(
-                          color: ColorUtils.tertiaryColor,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-
-                      //Nginput Username
-                      TextField(
-                        controller: _usernameController,
-                        style: TypographyUtils.subHeading2.copyWith(
-                          color: ColorUtils.tertiaryColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        cursorColor: ColorUtils.btnColor,
-                        decoration: InputDecoration(
-                          hintText: "Username",
-                          hintStyle: TypographyUtils.textL_Medium.copyWith(
-                            color: ColorUtils.tertiaryColor.withValues(
-                              alpha: 0.6,
-                            ),
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.person_outline_rounded,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  //kartu_utomo
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(20.0, 32.0, 20.0, 24.0),
+                    decoration: BoxDecoration(
+                      color: ColorUtils.primaryColor,
+                      borderRadius: BorderRadius.circular(12.0),
+                    ),
+                    child: Column(
+                      children: [
+                        //Iki jwudul e cik "Pookie Chat"
+                        Text(
+                          "Pookie Chat",
+                          style: TypographyUtils.heading1.copyWith(
                             color: ColorUtils.tertiaryColor,
-                            size: 22,
-                          ),
-                          filled: true,
-                          fillColor: ColorUtils.secondaryColor,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 18.0,
-                            horizontal: 16.0,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 28),
 
-                      //Nginput Password
-                      TextField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        style: TypographyUtils.subHeading2.copyWith(
-                          color: ColorUtils.tertiaryColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        cursorColor: ColorUtils.btnColor,
-                        decoration: InputDecoration(
-                          hintText: "Password",
-                          hintStyle: TypographyUtils.textL_Medium.copyWith(
-                            color: ColorUtils.tertiaryColor.withValues(
-                              alpha: 0.6,
-                            ),
+                        //Nginput Email
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          style: TypographyUtils.subHeading2.copyWith(
+                            color: ColorUtils.tertiaryColor,
+                            fontWeight: FontWeight.w500,
                           ),
-                          prefixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.remove_red_eye_outlined
-                                  : Icons.visibility_off_outlined,
+                          cursorColor: ColorUtils.btnColor,
+                          decoration: InputDecoration(
+                            hintText: "Email",
+                            hintStyle: TypographyUtils.textL_Medium.copyWith(
+                              color: ColorUtils.tertiaryColor.withValues(
+                                alpha: 0.6,
+                              ),
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.person_outline_rounded,
                               color: ColorUtils.tertiaryColor,
                               size: 22,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                          filled: true,
-                          fillColor: ColorUtils.secondaryColor,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 18.0,
-                            horizontal: 16.0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      //Perkedel Log In
-                      ElevatedButton(
-                        onPressed: () {
-                          // Handle Login
-                        },
-                        style: btnStyle.copyWith(
-                          minimumSize: const WidgetStatePropertyAll(
-                            Size(double.infinity, 52),
-                          ),
-                          shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(
+                            filled: true,
+                            fillColor: ColorUtils.secondaryColor,
+                            border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 18.0,
+                              horizontal: 16.0,
                             ),
                           ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return "Email wajib diisi";
+                            }
+                            if (!RegExp(
+                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                            ).hasMatch(value.trim())) {
+                              return "Format email tidak valid";
+                            }
+                            return null;
+                          },
                         ),
-                        child: Text(
-                          "Log In",
-                          style: TypographyUtils.subHeading1.copyWith(
-                            color: ColorUtils.primaryColor,
+                        const SizedBox(height: 16),
+
+                        //Nginput Password
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          style: TypographyUtils.subHeading2.copyWith(
+                            color: ColorUtils.tertiaryColor,
+                            fontWeight: FontWeight.w500,
                           ),
+                          cursorColor: ColorUtils.btnColor,
+                          decoration: InputDecoration(
+                            hintText: "Password",
+                            hintStyle: TypographyUtils.textL_Medium.copyWith(
+                              color: ColorUtils.tertiaryColor.withValues(
+                                alpha: 0.6,
+                              ),
+                            ),
+                            prefixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.remove_red_eye_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: ColorUtils.tertiaryColor,
+                                size: 22,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                            ),
+                            filled: true,
+                            fillColor: ColorUtils.secondaryColor,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.0),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 18.0,
+                              horizontal: 16.0,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return "Password wajib diisi";
+                            }
+                            if (value.length < 8) {
+                              return "Password minimal 8 karakter";
+                            }
+                            return null;
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 24),
+                        const SizedBox(height: 16),
+
+                        // Pesan error
+                        if (errorMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: Text(
+                              errorMessage!,
+                              style: TypographyUtils.textL_Medium.copyWith(
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                          ),
+
+                        const SizedBox(height: 8),
+
+                        //Perkedel Log In
+                        ElevatedButton(
+                          onPressed: isLoading ? null : _login,
+                          style: btnStyle.copyWith(
+                            minimumSize: const WidgetStatePropertyAll(
+                              Size(double.infinity, 52),
+                            ),
+                            shape: WidgetStatePropertyAll(
+                              RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
+                            ),
+                          ),
+                            child: isLoading
+                              ? const CircularProgressIndicator()
+                              : Text(
+                                  "Log In",
+                                  style: TypographyUtils.subHeading1.copyWith(
+                                    color: ColorUtils.primaryColor,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 24),
 
                       //divider "OR"
                       Row(
@@ -253,13 +328,14 @@ class _SignInState extends State<SignIn> {
                     vertical: 12.0,
                   ),
                   width: double.infinity,
-                  height: 42,
                   decoration: BoxDecoration(
                     color: ColorUtils.secondaryColor,
                     borderRadius: BorderRadius.circular(12.0),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4.0,
                     children: [
                       Text(
                         "Don’t have an account?",
@@ -270,7 +346,6 @@ class _SignInState extends State<SignIn> {
                       ),
                       TextButton(
                         onPressed: () {
-                          // Handle sign up navigation
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
@@ -278,10 +353,10 @@ class _SignInState extends State<SignIn> {
                             ),
                           );
                         },
-                        style: ButtonStyle(
-                          padding: WidgetStatePropertyAll<EdgeInsets>(
-                            EdgeInsets.zero,
-                          ),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
                           "Sign Up",
@@ -298,32 +373,10 @@ class _SignInState extends State<SignIn> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
-  // Center(
-  //                   child: RichText(
-  //                     text: TextSpan(
-  //                       text: "Don’t have an account? ",
-  //                       style: TypographyUtils.textL_Regular.copyWith(
-  //                         color: ColorUtils.backgroundColor,
-  //                       ),
-  //                       children: [
-  //                         TextButton(
-  //                           onPressed: () {
-  //                             // Handle sign up navigation
-  //                           },
-  //                           child: , "Sign up",
-  //                           style: TypographyUtils.textL_Bold.copyWith(
-  //                             color: ColorUtils.tertiaryColor,
-  //                           ),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ),
-  //                 )
-
-  //ikontol gugel
   Widget _buildGoogleIcon() {
     return Image.asset(
       'Assets/img/google_icon.png',
