@@ -40,7 +40,7 @@ class _SignInState extends State<SignIn> {
       if (!mounted) return;
 
       if (response.session != null) {
-        // TODO: Navigasi ke halaman utama setelah login berhasil
+        // TODO: Vibrasi eh Naviagsi ke halaman utama setelah login suckses
         // Navigator.pushReplacementNamed(context, '/home');
       }
     } catch (e) {
