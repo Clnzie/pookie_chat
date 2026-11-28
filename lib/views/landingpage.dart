@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pookie_chat/component/btnStyle.dart';
 import 'package:pookie_chat/utils/Color.dart';
 import 'package:pookie_chat/utils/Typography.dart';
-import 'package:pookie_chat/views/login/loginpage.dart';
-import 'package:pookie_chat/views/signup/signUp.dart';
+import 'package:pookie_chat/views/login/signIn.dart';
+import 'package:pookie_chat/views/login/signUp.dart';
 
 class Landingpage extends StatefulWidget {
   const Landingpage({super.key});
@@ -52,9 +52,7 @@ class _LandingpageState extends State<Landingpage> {
                   onPressed: () {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const SignupPage(),
-                      ),
+                      MaterialPageRoute(builder: (context) => const SignIn()),
                     );
                   },
                   style: btnStyle.copyWith(

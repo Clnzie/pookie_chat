@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:pookie_chat/component/btnStyle.dart';
+import 'package:pookie_chat/services/auth_service.dart';
 import 'package:pookie_chat/utils/Color.dart';
 import 'package:pookie_chat/utils/Typography.dart';
+import 'package:pookie_chat/views/login/signUp.dart';
 
-class Loginpage extends StatefulWidget {
-  const Loginpage({super.key});
+class SignIn extends StatefulWidget {
+  const SignIn({super.key});
 
   @override
-  State<Loginpage> createState() => _LoginpageState();
+  State<SignIn> createState() => _SignInState();
 }
 
-class _LoginpageState extends State<Loginpage> {
+class _SignInState extends State<SignIn> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -29,7 +31,10 @@ class _LoginpageState extends State<Loginpage> {
         backgroundColor: ColorUtils.backgroundColor,
         body: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 24.0,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -57,19 +62,22 @@ class _LoginpageState extends State<Loginpage> {
                         controller: _usernameController,
                         style: TypographyUtils.subHeading2.copyWith(
                           color: ColorUtils.tertiaryColor,
+                          fontWeight: FontWeight.w500,
                         ),
                         cursorColor: ColorUtils.btnColor,
                         decoration: InputDecoration(
                           hintText: "Username",
                           hintStyle: TypographyUtils.textL_Medium.copyWith(
-                            color: ColorUtils.tertiaryColor.withValues(alpha: 0.6),
+                            color: ColorUtils.tertiaryColor.withValues(
+                              alpha: 0.6,
+                            ),
                           ),
                           prefixIcon: const Icon(
                             Icons.person_outline_rounded,
                             color: ColorUtils.tertiaryColor,
                             size: 22,
                           ),
-                          filled: true, 
+                          filled: true,
                           fillColor: ColorUtils.secondaryColor,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12.0),
@@ -89,12 +97,15 @@ class _LoginpageState extends State<Loginpage> {
                         obscureText: _obscurePassword,
                         style: TypographyUtils.subHeading2.copyWith(
                           color: ColorUtils.tertiaryColor,
+                          fontWeight: FontWeight.w500,
                         ),
                         cursorColor: ColorUtils.btnColor,
                         decoration: InputDecoration(
                           hintText: "Password",
                           hintStyle: TypographyUtils.textL_Medium.copyWith(
-                            color: ColorUtils.tertiaryColor.withValues(alpha: 0.6),
+                            color: ColorUtils.tertiaryColor.withValues(
+                              alpha: 0.6,
+                            ),
                           ),
                           prefixIcon: IconButton(
                             icon: Icon(
@@ -153,22 +164,30 @@ class _LoginpageState extends State<Loginpage> {
                         children: [
                           Expanded(
                             child: Divider(
-                              color: ColorUtils.tertiaryColor.withValues(alpha: 0.25),
+                              color: ColorUtils.tertiaryColor.withValues(
+                                alpha: 0.25,
+                              ),
                               thickness: 1,
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14.0,
+                            ),
                             child: Text(
                               "OR",
                               style: TypographyUtils.textL_Medium.copyWith(
-                                color: ColorUtils.tertiaryColor.withValues(alpha: 0.7),
+                                color: ColorUtils.tertiaryColor.withValues(
+                                  alpha: 0.7,
+                                ),
                               ),
                             ),
                           ),
                           Expanded(
                             child: Divider(
-                              color: ColorUtils.tertiaryColor.withValues(alpha: 0.25),
+                              color: ColorUtils.tertiaryColor.withValues(
+                                alpha: 0.25,
+                              ),
                               thickness: 1,
                             ),
                           ),
@@ -229,29 +248,49 @@ class _LoginpageState extends State<Loginpage> {
 
                 //Kwartu Sign Up
                 Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12.0,
+                    vertical: 12.0,
+                  ),
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 18.0),
+                  height: 42,
                   decoration: BoxDecoration(
                     color: ColorUtils.secondaryColor,
                     borderRadius: BorderRadius.circular(12.0),
                   ),
-                  child: Center(
-                    child: RichText(
-                      text: TextSpan(
-                        text: "Don’t have an account? ",
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Don’t have an account?",
+                        textAlign: TextAlign.center,
                         style: TypographyUtils.textL_Regular.copyWith(
                           color: ColorUtils.backgroundColor,
                         ),
-                        children: [
-                          TextSpan(
-                            text: "Sign up",
-                            style: TypographyUtils.textL_Bold.copyWith(
-                              color: ColorUtils.tertiaryColor,
-                            ),
-                          ),
-                        ],
                       ),
-                    ),
+                      TextButton(
+                        onPressed: () {
+                          // Handle sign up navigation
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignUp(),
+                            ),
+                          );
+                        },
+                        style: ButtonStyle(
+                          padding: WidgetStatePropertyAll<EdgeInsets>(
+                            EdgeInsets.zero,
+                          ),
+                        ),
+                        child: Text(
+                          "Sign Up",
+                          style: TypographyUtils.textL_Bold.copyWith(
+                            color: ColorUtils.tertiaryColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -261,6 +300,28 @@ class _LoginpageState extends State<Loginpage> {
       ),
     );
   }
+
+  // Center(
+  //                   child: RichText(
+  //                     text: TextSpan(
+  //                       text: "Don’t have an account? ",
+  //                       style: TypographyUtils.textL_Regular.copyWith(
+  //                         color: ColorUtils.backgroundColor,
+  //                       ),
+  //                       children: [
+  //                         TextButton(
+  //                           onPressed: () {
+  //                             // Handle sign up navigation
+  //                           },
+  //                           child: , "Sign up",
+  //                           style: TypographyUtils.textL_Bold.copyWith(
+  //                             color: ColorUtils.tertiaryColor,
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ),
+  //                 )
 
   //ikontol gugel
   Widget _buildGoogleIcon() {
